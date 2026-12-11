@@ -3,13 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Radar (radar-2): pre-token protocols ranked by implied value</title>
+<title>Token Launch Radar</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<a class="skip" href="#board">Skip to the board</a>
-<main id="board" tabindex="-1" aria-busy="true"></main>
-<script src="../data.js"></script>
+<header class="top">
+  <h1>Token Launch Radar</h1>
+  <p class="sub">Pre-token protocols ranked by implied value — what a launch would be worth if the record stays as it is, and how to farm each one.</p>
+  <p class="meta" id="meta"></p>
+</header>
+
+<section class="controls" aria-label="Filters">
+  <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search">
+  <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+  <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
+  <select id="tier" aria-label="Tier">
+    <option value="">All tiers</option>
+    <option value="watchlist">Watchlist</option>
+    <option value="early">Early finds</option>
+    <option value="derivative">Derivative</option>
+  </select>
+  <button id="reset" type="button">Reset</button>
+</section>
+
+<p class="count" id="count"></p>
+
+<main>
+  <table id="board">
+    <thead>
+      <tr>
+        <th data-sort="rank">#</th>
+        <th data-sort="name">Protocol</th>
+        <th data-sort="category">Category</th>
+        <th data-sort="chains">Chains</th>
+        <th data-sort="tvl_usd">TVL</th>
+        <th data-sort="change_7d">7d</th>
+        <th data-sort="implied_value_usd">Implied value</th>
+        <th>Tier</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <section id="detail" class="detail" aria-live="polite">
+    <p class="hint">Click a row to see its detail view and farm plan.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Implied value = 0.30 × TVL, adjusted for 7-day growth, age since first tracked, and chain breadth. Derivative products are halved and labelled honestly. A protocol that records no token may still have one its DefiLlama record does not carry. Snapshot date and floor are shown above.</p>
+</footer>
+
+<script src="data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

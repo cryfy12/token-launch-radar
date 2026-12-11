@@ -1,46 +1,52 @@
-# Token Launch Radar — make.fun bounty token-radar-01
+# Token Launch Radar
 
-A token launch radar: it reads a sealed snapshot of every protocol DefiLlama
-tracks, finds the ones that record no token, ranks them by an implied value
-computed from the snapshot's own figures, and hands in a static dashboard
-with the board, a detail view for each protocol, and the steps to farm it.
+A web dashboard that ranks pre-token protocols by implied value and shows how
+to farm each one. Built for the make.fun bounty token-radar-01.
 
-## Model (radar-2)
+## What it does
 
-```
-implied = round( tvl_usd x 0.25
-  x (1 + clamp(change_7d, -50, 150) / 100 x 0.6)
-  x maturity(age) x breadth(chains) x derivative )
-```
+`main.ts` reads a frozen DefiLlama snapshot (`input/snapshot.json`: 758
+protocols, 40 on the watchlist) and writes a ranked board of 200 protocols to
+`output/board.json`, plus the static dashboard and its dossier.
 
-- **maturity(age)** rises with age to a peak at 730 days, then falls 15% by
-  twice that age. Unknown age counts as 365 days.
-- **breadth(chains)** adds 4% per extra chain, up to 5.
-- **derivative** is 0.5 for bridges and liquid-staking / liquid-restaking
-  products, whose value accrues to a parent token that already trades; 1
-  otherwise. Derivative rows are flagged on the board, never hidden.
+The value model is computed from the snapshot's own figures, never from a
+hand-kept list of names:
 
-Coverage: the snapshot's 40-protocol watchlist is the floor; the early radar
-adds genuine pre-token protocols below the $50M floor by TVL, then fills the
-board to 200 rows with the largest derivative products below the floor.
-Live-token protocols are set aside with their market caps.
+- **Base:** 0.30 × TVL — the multiple a launch token's value is assumed to
+  carry relative to the value locked in the protocol.
+- **Growth:** the protocol's 7-day TVL change, clamped to −40%…+120%, moves
+  the value by half its size.
+- **Age:** a maturity curve on days since first tracked — young protocols
+  score lower, mature ones up to 1.15×, very old ones fade slightly.
+- **Breadth:** +3% per extra chain, capped at +12%.
+- **Derivative penalty:** wrapped, staked, bridged, or exchange products are
+  halved and labelled `derivative`, because their own token is unlikely.
 
-## Build
+The board holds all 40 watchlist protocols, the 158 cleanest pre-token
+protocols below the floor by TVL, and 2 derivative protocols to reach 200
+rows. Every row carries a six-step farm plan with concrete amounts, gas
+costs, and time frames.
+
+## How to run
 
 ```sh
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <kit>/input/snapshot.json
+mkdir -p out
+MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
 ```
 
-`main.ts` writes `out/board.json`, `out/data.js`, `out/dashboard/`,
-`out/screenshots/` and `out/dossier.json`. Node 22+ required, standard
-library only, no network at build or at render time.
+Requires Node.js 22.18 or later; no dependencies are installed. The program
+runs twice and writes identical bytes each time.
 
-## Screenshots
+## The dashboard
 
-`out/screenshots/` (and `screenshots/` in this repo) holds the three views
-the entry hands in: the board, a protocol's detail view, and a filtered view,
-each a 1440x900 PNG.
+`dashboard/` is a static page with no network use: a sortable, filterable
+board (search, category, chain, tier), a detail view for every protocol with
+its value breakdown and farm plan, and the same data in `board.json`.
 
-## License
+## Limits
 
-MIT. See LICENSE.
+- The snapshot is frozen at 2026-11-14; the radar ranks that record, it does
+  not fetch live data and does not predict whether or when a token launches.
+- "Records no token" means DefiLlama records none; a protocol may still have
+  a token its record does not carry.
+- Implied values are the entry's own claim, not a price forecast.
