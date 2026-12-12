@@ -3,58 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Launch Radar</title>
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header class="top">
-  <h1>Token Launch Radar</h1>
-  <p class="sub">Pre-token protocols ranked by implied value — what a launch would be worth if the record stays as it is, and how to farm each one.</p>
-  <p class="meta" id="meta"></p>
+<header class="topbar">
+  <div class="brand"><span class="dot" aria-hidden="true"></span> Token Launch Radar</div>
+  <div class="topmeta" id="topmeta"></div>
 </header>
 
-<section class="controls" aria-label="Filters">
-  <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search">
-  <select id="cat" aria-label="Category"><option value="">All categories</option></select>
-  <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
-  <select id="tier" aria-label="Tier">
-    <option value="">All tiers</option>
-    <option value="watchlist">Watchlist</option>
-    <option value="early">Early finds</option>
-    <option value="derivative">Derivative</option>
-  </select>
-  <button id="reset" type="button">Reset</button>
+<section class="hero">
+  <div class="hero-copy">
+    <h1 id="headline">Pre-token protocols, ranked by implied value</h1>
+    <p class="lede">
+      The watchlist is the floor: every protocol with at least $50M of TVL and no token on
+      record. The early radar adds the largest pre-token protocols below that floor.
+      Implied value is a model, not a promise — and the model is calibrated on the
+      snapshot's own live tokens, shown below the board.
+    </p>
+  </div>
+  <dl class="stats" id="stats" aria-label="Board statistics"></dl>
 </section>
 
-<p class="count" id="count"></p>
+<section class="controls" aria-label="Filters">
+  <label>Search
+    <input id="q" type="search" placeholder="Search name or chain">
+  </label>
+  <label>Category
+    <select id="cat"><option value="">All categories</option></select>
+  </label>
+  <label>Chain
+    <select id="chain"><option value="">All chains</option></select>
+  </label>
+  <label>Tier
+    <select id="tier">
+      <option value="">All tiers</option>
+      <option value="watchlist">Watchlist</option>
+      <option value="early">Early finds</option>
+      <option value="derivative">Derivative</option>
+    </select>
+  </label>
+  <div class="toggle" role="group" aria-label="Token status">
+    <span class="toggle-label">Token status</span>
+    <button id="view-pre" type="button" class="on">Pre-token</button>
+    <button id="view-live" type="button">Live token</button>
+  </div>
+  <p class="count" id="count"></p>
+</section>
 
 <main>
-  <table id="board">
-    <thead>
-      <tr>
-        <th data-sort="rank">#</th>
-        <th data-sort="name">Protocol</th>
-        <th data-sort="category">Category</th>
-        <th data-sort="chains">Chains</th>
-        <th data-sort="tvl_usd">TVL</th>
-        <th data-sort="change_7d">7d</th>
-        <th data-sort="implied_value_usd">Implied value</th>
-        <th>Tier</th>
-      </tr>
-    </thead>
-    <tbody id="rows"></tbody>
-  </table>
+  <div class="board-wrap">
+    <p class="board-note" id="board-note"></p>
+    <table id="board">
+      <thead>
+        <tr>
+          <th data-sort="rank" class="sortable">Rank</th>
+          <th data-sort="name" class="sortable">Protocol</th>
+          <th data-sort="tvl_usd" class="sortable num">TVL</th>
+          <th data-sort="change_7d" class="sortable num">7d</th>
+          <th data-sort="age_days" class="sortable num">Age</th>
+          <th data-sort="implied_value_usd" class="sortable num">Implied value</th>
+          <th>Tier</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="empty" id="empty" hidden>No protocol matches those filters. <button id="reset" type="button">Reset filters</button></p>
+  </div>
 
-  <section id="detail" class="detail" aria-live="polite">
-    <p class="hint">Click a row to see its detail view and farm plan.</p>
-  </section>
+  <section class="method" id="method" aria-label="How the model works"></section>
 </main>
 
+<aside class="drawer" id="drawer" aria-live="polite" hidden>
+  <button class="close" id="drawer-close" type="button">Close</button>
+  <div id="drawer-body"></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
 <footer>
-  <p>Implied value = 0.30 × TVL, adjusted for 7-day growth, age since first tracked, and chain breadth. Derivative products are halved and labelled honestly. A protocol that records no token may still have one its DefiLlama record does not carry. Snapshot date and floor are shown above.</p>
+  <p id="foot-model"></p>
+  <p>
+    A protocol that records no token may still have one its DefiLlama record does not
+    carry. Derivative products of tokens that already trade are labelled and halved,
+    never hidden. Farm plans state a cost and a time for every step; none of this is
+    financial advice.
+  </p>
 </footer>
 
-<script src="data.js"></script>
+<script src="zz-data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
